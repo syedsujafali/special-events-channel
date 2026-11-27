@@ -1,20 +1,18 @@
-import { FormEvent, useEffect, useRef, useState, type CSSProperties } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { cn } from "./utils/cn";
 
-type PageKey = "home" | "events" | "media" | "gallery" | "contact";
-type ShapeVariant = "hexagon" | "wave" | "squircle" | "rounded" | "teardrop" | "blob";
+type PageKey = "home" | "about" | "services" | "contact";
 type ContactState = "idle" | "sending" | "success" | "error";
 
 const NAV_ITEMS: Array<{ key: PageKey; label: string; href: string }> = [
-  { key: "home", label: "Home", href: "#/" },
-  { key: "events", label: "Events", href: "#/events" },
-  { key: "media", label: "Media", href: "#/media" },
-  { key: "gallery", label: "Gallery", href: "#/gallery" },
-  { key: "contact", label: "Contact", href: "#/contact" },
+  { key: "home", label: "Home", href: "/" },
+  { key: "about", label: "About", href: "/about" },
+  { key: "services", label: "Services", href: "/services" },
+  { key: "contact", label: "Contact", href: "/contact" },
 ];
 
 const images = {
@@ -29,147 +27,141 @@ const images = {
   portrait: "/images/sec-editorial-portrait.jpg",
 };
 
-const colors = {
-  red: "var(--accent-green)",
-  blue: "var(--accent-green-200)",
-  yellow: "var(--accent-green-200)",
-  green: "var(--accent-green)",
-  cream: "#fff7ee",
-  soft: "#f7f3ef",
-  ink: "#141414",
+const logoColors = {
+  primary: "#89BF89",
+  light: "#BBD6BB",
+  pale: "#DCECDC",
+  white: "#FFFFFF",
+  gray: "#EFEFEF",
+  black: "#000000",
 };
 
 const pageVariants: Variants = {
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, y: -18, transition: { duration: 0.32, ease: [0.65, 0, 0.35, 1] } },
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, y: -12, transition: { duration: 0.25, ease: [0.65, 0, 0.35, 1] } },
 };
 
-const shapeStyles: Record<ShapeVariant, CSSProperties> = {
-  hexagon: {
-    clipPath: "polygon(24% 5%, 76% 5%, 100% 50%, 76% 95%, 24% 95%, 0% 50%)",
-  },
-  wave: {
-    clipPath: "polygon(0% 20%, 20% 5%, 45% 16%, 70% 2%, 100% 20%, 100% 80%, 80% 95%, 55% 84%, 30% 98%, 0% 80%)",
-  },
-  squircle: {
-    borderRadius: "38% 62% 46% 54% / 55% 45% 55% 45%",
-  },
-  rounded: {
-    clipPath: "polygon(12% 0%, 88% 0%, 100% 20%, 100% 80%, 88% 100%, 12% 100%, 0% 80%, 0% 20%)",
-  },
-  teardrop: {
-    clipPath: "polygon(50% 0%, 85% 32%, 72% 100%, 28% 100%, 15% 32%)",
-  },
-  blob: {
-    borderRadius: "40% 60% 54% 46% / 45% 58% 42% 55%",
-  },
-};
-
-const eventSeries: Array<{
+const servicesList: Array<{
+  number: string;
   title: string;
-  eyebrow: string;
-  copy: string;
+  homeCopy: string;
+  servicesCopy: string;
   image: string;
-  color: string;
-  shape: ShapeVariant;
+  bg: string;
 }> = [
   {
-    title: "Premiere Rooms",
-    eyebrow: "Launches and unveilings",
-    copy: "Atmospheric coverage for product reveals, red carpet arrivals, cultural premieres and brand-led moments.",
+    number: "01",
+    title: "Industry Coverage",
+    homeCopy: "Meetings, conferences and events.",
+    servicesCopy: "Meetings, conferences and events.",
     image: images.hero,
-    color: colors.red,
-    shape: "hexagon",
+    bg: logoColors.primary,
   },
   {
-    title: "Summit Signals",
-    eyebrow: "Conferences and keynotes",
-    copy: "Editorial event stories shaped around speakers, audience energy, stagecraft and the ideas that travel after the room clears.",
+    number: "02",
+    title: "Reports & Insights",
+    homeCopy: "Industry reports and event research.",
+    servicesCopy: "Industry reports and event research.",
     image: images.audience,
-    color: colors.yellow,
-    shape: "wave",
+    bg: logoColors.primary,
   },
   {
-    title: "Hospitality Notes",
-    eyebrow: "Venues and guest experience",
-    copy: "Cinematic hospitality edits that capture arrivals, service rituals, atmosphere, tablescapes and hidden details.",
-    image: images.gala,
-    color: colors.green,
-    shape: "squircle",
-  },
-  {
-    title: "Production Diaries",
-    eyebrow: "Behind the scenes",
-    copy: "Backstage reporting for crews, rehearsals, lighting checks, production builds and the craft behind live moments.",
+    number: "03",
+    title: "Media & Webcasts",
+    homeCopy: "Audio, video and online broadcasts.",
+    servicesCopy: "Audio, video and online broadcasts.",
     image: images.backstage,
-    color: colors.blue,
-    shape: "teardrop",
-  },
-];
-
-const articles: Array<{
-  title: string;
-  tag: string;
-  copy: string;
-  image: string;
-  color: string;
-}> = [
-  {
-    title: "The conversation before the curtain rises",
-    tag: "Interview",
-    copy: "Short-form interviews shaped for executives, artists, hosts and guests who define the room.",
-    image: images.interview,
-    color: colors.blue,
+    bg: logoColors.primary,
   },
   {
-    title: "How venues become characters",
-    tag: "Venue Essay",
-    copy: "A visual editorial format for luxury locations, hospitality teams and architectural atmosphere.",
-    image: images.venue,
-    color: colors.yellow,
-  },
-  {
-    title: "Audience energy as the main edit",
-    tag: "Field Notes",
-    copy: "Fast, elegant coverage built around reactions, movement, sound checks and human texture.",
+    number: "04",
+    title: "Education & Discussions",
+    homeCopy: "Expert knowledge and industry practices.",
+    servicesCopy: "Expert knowledge and industry practices.",
     image: images.networking,
-    color: colors.green,
+    bg: logoColors.primary,
+  },
+  {
+    number: "05",
+    title: "Advertising & Sponsorship",
+    homeCopy: "Opportunities for brands and businesses.",
+    servicesCopy: "Opportunities for brands and businesses.",
+    image: images.gala,
+    bg: logoColors.primary,
+  },
+  {
+    number: "06",
+    title: "Executive Corner",
+    homeCopy: "Discussions with leading industry experts.",
+    servicesCopy:
+      "Join us for a lively and timely discussion with a leading expert in the industry into the business practices of today's professionals.",
+    image: images.interview,
+    bg: logoColors.primary,
   },
 ];
 
-const galleryItems: Array<{
-  title: string;
-  image: string;
-  color: string;
-  shape: ShapeVariant;
-  className: string;
-}> = [
-  { title: "Main stage color wash", image: images.hero, color: colors.red, shape: "hexagon", className: "lg:col-span-5 lg:row-span-2" },
-  { title: "Interview lounge", image: images.interview, color: colors.blue, shape: "wave", className: "lg:col-span-3" },
-  { title: "Arrival atmosphere", image: images.venue, color: colors.yellow, shape: "squircle", className: "lg:col-span-4" },
-  { title: "Hospitality detail", image: images.gala, color: colors.green, shape: "teardrop", className: "lg:col-span-4" },
-  { title: "Audience movement", image: images.audience, color: colors.blue, shape: "rounded", className: "lg:col-span-4" },
-  { title: "Production texture", image: images.backstage, color: colors.red, shape: "blob", className: "lg:col-span-4" },
-];
+function ArrowIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={cn("h-4 w-5 flex-shrink-0", className)}
+      viewBox="0 0 29 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M2.25 9.51C1.49 9.51 0.87 10.13 0.87 10.9C0.87 11.66 1.49 12.28 2.25 12.28V9.51ZM27.63 11.87C28.17 11.33 28.17 10.46 27.63 9.92L18.84 1.12C18.3 0.58 17.42 0.58 16.88 1.12C16.34 1.66 16.34 2.54 16.88 3.08L24.7 10.9L16.88 18.72C16.34 19.26 16.34 20.13 16.88 20.67C17.42 21.21 18.3 21.21 18.84 20.67L27.63 11.87ZM2.25 10.9V12.28H26.66V10.9V9.51H2.25V10.9Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 function getCurrentPage(): PageKey {
   if (typeof window === "undefined") {
     return "home";
   }
 
-  const slug = window.location.hash.replace(/^#\/?/, "") || "home";
-  return NAV_ITEMS.some((item) => item.key === slug) ? (slug as PageKey) : "home";
+  const hashSlug = window.location.hash.replace(/^#\/?/, "");
+  if (hashSlug && NAV_ITEMS.some((item) => item.key === hashSlug)) {
+    return hashSlug as PageKey;
+  }
+
+  const pathSlug = window.location.pathname.replace(/^\/+|\/+$/g, "") || "home";
+  return NAV_ITEMS.some((item) => item.key === pathSlug) ? (pathSlug as PageKey) : "home";
 }
 
-function useHashPage() {
+function useAppRoute() {
   const [page, setPage] = useState<PageKey>(getCurrentPage);
 
   useEffect(() => {
-    const onHashChange = () => setPage(getCurrentPage());
-    window.addEventListener("hashchange", onHashChange);
-    onHashChange();
-    return () => window.removeEventListener("hashchange", onHashChange);
+    const syncPage = () => setPage(getCurrentPage());
+    const onDocumentClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const anchor = (event.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href || !href.startsWith("/") || href.startsWith("//")) return;
+
+      event.preventDefault();
+      if (window.location.pathname !== href || window.location.hash) {
+        window.history.pushState({}, "", href);
+      }
+      syncPage();
+    };
+
+    window.addEventListener("popstate", syncPage);
+    window.addEventListener("hashchange", syncPage);
+    document.addEventListener("click", onDocumentClick);
+    syncPage();
+    return () => {
+      window.removeEventListener("popstate", syncPage);
+      window.removeEventListener("hashchange", syncPage);
+      document.removeEventListener("click", onDocumentClick);
+    };
   }, []);
 
   useEffect(() => {
@@ -182,10 +174,10 @@ function useHashPage() {
 function useLenisSmoothScroll() {
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.05,
       easing: (time: number) => Math.min(1, 1.001 - 2 ** (-10 * time)),
       smoothWheel: true,
-      wheelMultiplier: 0.82,
+      wheelMultiplier: 0.85,
     });
 
     let frame = 0;
@@ -211,36 +203,22 @@ function useGsapScroll(page: PageKey, scopeRef: React.RefObject<HTMLDivElement |
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
         gsap.fromTo(
           element,
-          { opacity: 0, y: 60 },
+          { opacity: 0, y: 36 },
           {
             opacity: 1,
             y: 0,
-            duration: 1,
+            duration: 0.75,
             ease: "power3.out",
             scrollTrigger: {
               trigger: element,
-              start: "top 84%",
+              start: "top 88%",
             },
           },
         );
       });
-
-      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((element) => {
-        const speed = Number.parseFloat(element.dataset.speed ?? "0.16");
-        gsap.to(element, {
-          yPercent: speed * -100,
-          ease: "none",
-          scrollTrigger: {
-            trigger: element.parentElement ?? element,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      });
     }, scopeRef);
 
-    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 300);
+    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 250);
 
     return () => {
       window.clearTimeout(refresh);
@@ -250,34 +228,38 @@ function useGsapScroll(page: PageKey, scopeRef: React.RefObject<HTMLDivElement |
 }
 
 export default function App() {
-  const page = useHashPage();
+  const page = useAppRoute();
   const appRef = useRef<HTMLDivElement | null>(null);
 
   useLenisSmoothScroll();
   useGsapScroll(page, appRef);
 
   return (
-    <div ref={appRef} className="min-h-screen min-w-0 overflow-x-hidden accent-bg-200 text-neutral-950 antialiased">
+    <div ref={appRef} className="min-h-screen min-w-0 overflow-x-hidden bg-white text-black antialiased">
       <SiteNav page={page} />
       <AnimatePresence mode="wait">
-        <motion.main key={page} variants={pageVariants} initial="initial" animate="animate" exit="exit" className="overflow-x-hidden">
+        <motion.main
+          key={page}
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="overflow-x-hidden"
+        >
           {renderPage(page)}
         </motion.main>
       </AnimatePresence>
       <SiteFooter page={page} />
-      <CookieConsent />
     </div>
   );
 }
 
 function renderPage(page: PageKey) {
   switch (page) {
-    case "events":
-      return <EventsPage />;
-    case "media":
-      return <MediaPage />;
-    case "gallery":
-      return <GalleryPage />;
+    case "about":
+      return <AboutPage />;
+    case "services":
+      return <ServicesPage />;
     case "contact":
       return <ContactPage />;
     case "home":
@@ -290,116 +272,73 @@ function SiteNav({ page }: { page: PageKey }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 px-3 py-3 sm:px-5 sm:py-4" data-lenis-prevent>
-      <nav className="mx-auto hidden max-w-[1600px] lg:flex lg:items-center lg:gap-4">
-        {/* Logo - Left Side with White Background */}
-        <a
-          href="#/"
-          className="flex flex-shrink-0 items-center rounded-full border border-white/75 bg-white/90 px-6 py-4 shadow-[0_12px_40px_rgba(20,20,20,0.08)] backdrop-blur-2xl transition-all duration-300 hover:shadow-[0_16px_48px_rgba(20,20,20,0.12)] logo-hover"
-          aria-label="Special Events Channel home"
-        >
+    <header
+      className="fixed left-0 right-0 top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur-md"
+      data-lenis-prevent
+    >
+      <nav className="mx-auto flex h-20 w-full max-w-[1800px] items-center justify-between px-6 lg:h-24 lg:px-16">
+        <a href="/" className="flex flex-shrink-0 items-center" aria-label="Special Events Channel Home">
           <img
-            src="/images/header-logo-transparent.png"
-            alt="Special Events Channel logo"
-            className="logo-glow h-16 w-auto"
+            src="/images/logo.png"
+            alt="Special Events Channel"
+            className="h-14 w-auto object-contain sm:h-16"
           />
         </a>
 
-        {/* Navigation Bar - Right Side */}
-        <div className="ml-auto flex items-center justify-end gap-1 rounded-full border border-white/30 box-fox px-6 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.08)] backdrop-blur-2xl">
-          {/* Navigation items with separators */}
-          <div className="flex items-center gap-2">
-            {NAV_ITEMS.slice(0, 4).map((item, idx) => (
-              <span key={item.key} className="inline-flex items-center">
-                <a href={item.href} className="nav-link text-xs font-bold uppercase tracking-wider transition-all duration-300 relative text-neutral-950 px-2">
-                  {item.label}
-                </a>
-                {idx < 3 && <div className="mx-3 h-4 w-px divider-fox" />}
-              </span>
-            ))}
-          </div>
+        <div className="hidden items-center gap-8 lg:flex">
+          {NAV_ITEMS.slice(0, 3).map((item) => (
+            <a
+              key={item.key}
+              href={item.href}
+              data-active={page === item.key}
+              className="mm-nav-link text-[15px] font-bold tracking-[-0.02em] text-black hover:text-[#89BF89]"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
 
-          <div className="mx-3 h-4 w-px bg-white/30" />
-
-          {/* CTA Button */}
-          <a
-            href="#/contact"
-            className="nav-link text-xs font-bold uppercase tracking-wider text-neutral-950 px-2 transition-all duration-200"
-          >
-            {NAV_ITEMS[4].label}
+        <div className="hidden lg:flex lg:items-center">
+          <a href="/contact" className="mm-btn-dark">
+            <span>{NAV_ITEMS[3].label}</span>
+            <ArrowIcon />
           </a>
         </div>
+
+        <button
+          type="button"
+          aria-label="Toggle navigation"
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((open) => !open)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-black/15 bg-white text-black transition hover:border-black lg:hidden"
+        >
+          <span className="flex flex-col gap-1.5">
+            <span className="block h-0.5 w-5 bg-black" />
+            <span className="block h-0.5 w-5 bg-black" />
+          </span>
+        </button>
       </nav>
 
-      {/* Mobile Header */}
-      <nav className="mx-auto flex w-full items-center gap-3 lg:hidden">
-        {/* Mobile Logo - Left Side with White Background */}
-        <a
-          href="#/"
-          className="flex flex-shrink-0 items-center rounded-full border border-white/75 bg-white/90 px-3 py-2 shadow-[0_12px_40px_rgba(20,20,20,0.08)] backdrop-blur-2xl logo-hover"
-          aria-label="Special Events Channel home"
-        >
-          <img
-            src="/images/header-logo-transparent.png"
-            alt="Special Events Channel logo"
-            className="logo-glow h-10 w-auto"
-          />
-        </a>
-
-        {/* Mobile Navigation - Right Side */}
-          <div className="ml-auto flex items-center gap-2 rounded-full border border-white/30 box-fox px-3 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.08)] backdrop-blur-2xl">
-          {/* Mobile Left Navigation */}
-          <div className="flex items-center gap-2">
-            {NAV_ITEMS.slice(0, 2).map((item) => (
-              <a
-                key={item.key}
-                href={item.href}
-                className={cn(
-                  "nav-link text-xs font-bold uppercase tracking-wider transition-all duration-300 text-neutral-950",
-                )}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            aria-label="Toggle navigation"
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((open) => !open)}
-            className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white accent-text p-2 transition hover:bg-white/90"
-          >
-            <span className="block h-0.5 w-5 rounded-full bg-current" />
-            <span className="block h-0.5 w-5 rounded-full bg-current" />
-            <span className="block h-0.5 w-5 rounded-full bg-current" />
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-          <div
-            className={cn(
-              "no-scrollbar absolute left-0 right-0 top-20 mx-3 overflow-hidden rounded-2xl box-fox p-4 shadow-[0_12px_40px_rgba(0,0,0,0.08)] backdrop-blur-2xl border border-white/30 sm:left-5 sm:right-5 sm:mx-0",
-              mobileOpen ? "block" : "hidden",
-            )}
-          >
-          <div className="flex flex-col gap-2">
-            {NAV_ITEMS.slice(2).map((item) => (
+      {mobileOpen && (
+        <div className="border-t border-black/10 bg-white px-6 py-5 lg:hidden">
+          <div className="flex flex-col gap-3">
+            {NAV_ITEMS.map((item) => (
               <a
                 key={item.key}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "nav-link rounded-full px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 text-neutral-950",
+                  "flex items-center justify-between rounded-lg px-3 py-2.5 text-base font-bold tracking-[-0.02em] transition",
+                  page === item.key ? "bg-[#DCECDC] text-black" : "text-black hover:bg-[#EFEFEF]",
                 )}
               >
-                {item.label}
+                <span>{item.label}</span>
+                <ArrowIcon className="h-3.5 w-4" />
               </a>
             ))}
           </div>
         </div>
-      </nav>
+      )}
     </header>
   );
 }
@@ -408,11 +347,9 @@ function HomePage() {
   return (
     <>
       <HeroSection />
-      <ReferenceInspiredSystem />
-      <EventsPreview />
-      <MediaPreview />
-      <GalleryPreview />
-      <CtaBand />
+      <WhatWeDoSection detailed={false} />
+      <OurGoalSection />
+      <ConnectSection />
     </>
   );
 }
@@ -436,7 +373,7 @@ function HeroSection() {
   }, []);
 
   return (
-    <section className="relative isolate min-h-[100svh] overflow-hidden bg-neutral-950 pt-28">
+    <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-black pt-[74px]">
       <video
         ref={videoRef}
         autoPlay
@@ -449,44 +386,50 @@ function HeroSection() {
       >
         <source src={encodeURI(images.video)} type="video/mp4" />
       </video>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/40 to-black/60" />
-      <div className="grain absolute inset-0 -z-10 opacity-15" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30" />
 
-      <div className="mx-auto flex min-h-[calc(100svh-7rem)] w-full max-w-[1600px] flex-col items-center justify-center px-5 pb-14 text-center lg:px-8">
-        <div className="relative z-10">
-          <motion.h1
-            initial={{ opacity: 0, y: 22 }}
+      <div className="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-24 lg:px-16 lg:pb-24">
+        <div className="max-w-5xl">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto max-w-[14ch] text-[clamp(3.2rem,8vw,6.5rem)] font-black uppercase tracking-[0.08em] leading-[1.1] text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
+            transition={{ duration: 0.6 }}
+            className="text-sm font-bold uppercase tracking-[0.22em] text-[#89BF89]"
+          >
+            Welcome to the
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 text-[clamp(3rem,7.2vw,5.75rem)] font-bold leading-[0.98] tracking-[-0.05em] text-white"
           >
             Special Events Channel
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.18, duration: 0.8 }}
-            className="mt-8 mx-auto max-w-2xl text-lg leading-8 font-bold text-neutral-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.25)] sm:text-xl sm:leading-9"
+            transition={{ delay: 0.16, duration: 0.75 }}
+            className="mt-6 max-w-2xl text-lg leading-[1.45] text-white/85 sm:text-xl"
           >
-            An immersive editorial platform for premieres, summits, hospitality and the stories that make live culture feel cinematic.
+            everyday is a special event
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 26 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.28, duration: 0.8 }}
-            className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
+            transition={{ delay: 0.24, duration: 0.75 }}
+            className="mt-10 flex flex-wrap items-center gap-4"
           >
             <a
-              href="#/events"
-              className="rounded-full accent-bg px-8 py-4 text-center text-sm font-black uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-white hover:text-neutral-950"
+              href="/services"
+              className="inline-flex items-center justify-between gap-5 rounded-full border-2 border-[#89BF89] bg-[#89BF89] px-6 py-3 text-[15px] font-bold text-black transition hover:border-white hover:bg-white hover:text-black"
             >
-              Explore events
+              <span>What We Do</span>
+              <ArrowIcon />
             </a>
-            <a
-              href="#/media"
-              className="rounded-full border border-white/20 bg-white/10 px-8 py-4 text-center text-sm font-black uppercase tracking-[0.2em] text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white hover:text-neutral-950"
-            >
-              Watch the channel
+            <a href="/about" className="mm-btn-light">
+              <span>About</span>
+              <ArrowIcon />
             </a>
           </motion.div>
         </div>
@@ -495,500 +438,206 @@ function HeroSection() {
   );
 }
 
-function ReferenceInspiredSystem() {
+function WhatWeDoSection({ detailed }: { detailed: boolean }) {
   return (
-    <section className="relative overflow-hidden accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-      <div className="mx-auto w-full max-w-[1600px]">
-        <SectionHeading
-          eyebrow="Visual language"
-          title="Color blocks, custom masks and editorial coverage in motion."
-          copy="The channel is built like a living magazine: bright geometric fields, shaped photography, cinematic context and playful premium pacing inspired by the supplied reference direction."
-        />
-        <div className="mt-14 grid gap-6">
-          <ColorShowcase
-            color={colors.red}
-            title="Stage stories that arrive like a title sequence."
-            copy="Hexagonal frames turn keynote rooms and premiere stages into a bold first impression."
-            image={images.hero}
-            variant="hexagon"
-            accent={colors.yellow}
-          />
-          <ColorShowcase
-            color={colors.yellow}
-            title="Interviews cut into playful wave-shaped moments."
-            copy="Hosts, speakers and guests sit inside abstract masks that feel energetic without losing editorial polish."
-            image={images.interview}
-            variant="wave"
-            accent={colors.blue}
-            reverse
-          />
-          <ColorShowcase
-            color={colors.green}
-            title="Hospitality details orbit the main feature."
-            copy="Soft squircle crops, gentle overlaps and teardrop edges capture texture, service and atmosphere."
-            image={images.gala}
-            variant="teardrop"
-            accent={colors.red}
-          />
-          <ColorShowcase
-            color={colors.blue}
-            title="Behind-the-scenes edits become collectible visual chapters."
-            copy="Production crews, cameras and venue transitions are framed as clean, immersive compositions."
-            image={images.backstage}
-            variant="rounded"
-            accent={colors.green}
-            reverse
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ColorShowcase({
-  color,
-  title,
-  copy,
-  image,
-  variant,
-  accent,
-  reverse = false,
-}: {
-  color: string;
-  title: string;
-  copy: string;
-  image: string;
-  variant: ShapeVariant;
-  accent: string;
-  reverse?: boolean;
-}) {
-  return (
-    <article data-reveal className="relative overflow-hidden rounded-[38px] shadow-[0_36px_100px_rgba(20,20,20,0.08)]" style={{ backgroundColor: color }}>
-      <div className={cn("grid min-h-[360px] sm:min-h-[520px] gap-6 lg:grid-cols-2", reverse && "lg:[&>*:first-child]:order-2")}>
-        <div className="relative z-10 flex flex-col justify-end p-8 text-neutral-950 sm:p-12 lg:p-16">
-          <span className="mb-6 h-5 w-24 rounded-full bg-white/70" />
-          <h2 className="max-w-xl text-4xl font-black uppercase leading-[0.9] tracking-[-0.06em] sm:text-6xl lg:text-7xl">{title}</h2>
-          <p className="mt-7 max-w-lg text-lg font-medium leading-8 text-neutral-800">{copy}</p>
-        </div>
-        <div className="relative min-h-[280px] sm:min-h-[420px] overflow-hidden">
-          <motion.span
-            data-parallax
-            data-speed="0.08"
-            className="shape-plus absolute right-12 top-10 h-20 w-20 bg-white/65"
-            animate={{ y: [0, -16, 0], rotate: [0, 8, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.span
-            className="absolute bottom-14 left-8 h-28 w-28 rounded-full bg-white/60"
-            animate={{ y: [0, 18, 0], scale: [1, 1.06, 1] }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <div className="absolute inset-x-8 bottom-8 top-8 rounded-[34px] bg-white/22" />
-          <ShapeImage src={image} alt={title} variant={variant} className="absolute left-1/2 top-1/2 h-[220px] w-[320px] -translate-x-1/2 -translate-y-1/2 shadow-[0_40px_90px_rgba(20,20,20,0.24)] sm:h-[310px] sm:w-[430px]" />
-          <ShapeImage src={images.networking} alt="Editorial event detail" variant="squircle" className="absolute bottom-10 right-10 h-28 w-28 border-[9px] border-white/80" />
-          <span className="absolute left-16 top-12 h-16 w-16 rounded-full" style={{ backgroundColor: accent }} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function EventsPreview() {
-  return (
-    <section className="relative overflow-hidden accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-      <FloatingSymbols density="section" />
-      <div className="mx-auto w-full max-w-[1600px]">
-        <SectionHeading
-          eyebrow="Events"
-          title="Coverage systems for rooms with energy."
-          copy="From conference stages to hospitality moments, each format is designed to feel editorial, image-led and instantly ownable."
-        />
-        <div className="mt-14 grid gap-5 md:grid-cols-2">
-          {eventSeries.map((event) => (
-            <EventTile key={event.title} event={event} />
-          ))}
-        </div>
-        <div className="mt-12 flex justify-center">
-          <a href="#/events" className="rounded-full bg-neutral-950 px-7 py-4 text-sm font-black uppercase tracking-[0.2em] text-white transition-all duration-300 hover:scale-105">
-            View event formats
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function EventTile({ event }: { event: (typeof eventSeries)[number] }) {
-  return (
-    <motion.article
-      data-reveal
-      whileHover={{ y: -8 }}
-      className="group relative min-h-[360px] sm:min-h-[420px] cursor-pointer overflow-hidden rounded-[34px] bg-neutral-900 shadow-[0_36px_90px_rgba(20,20,20,0.12)]"
-    >
-      <img src={event.image} alt={event.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.62))]" />
-      <div className="absolute right-8 top-8 h-28 w-28 opacity-95 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" style={{ ...shapeStyles[event.shape], backgroundColor: event.color }} />
-      <div className="absolute bottom-0 left-0 right-0 p-8 text-white sm:p-10">
-        <p className="text-xs font-black uppercase tracking-[0.28em] text-white/75">{event.eyebrow}</p>
-        <h3 className="mt-4 text-4xl font-black uppercase leading-[0.9] tracking-[-0.05em] sm:text-6xl">{event.title}</h3>
-        <p className="mt-5 max-w-xl text-base leading-7 text-white/82">{event.copy}</p>
-      </div>
-    </motion.article>
-  );
-}
-
-function MediaPreview() {
-  return (
-    <section className="overflow-hidden accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-      <div className="mx-auto w-full max-w-[1600px]">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-          <SectionHeading
-            eyebrow="Media and interviews"
-            title="A channel built for faces, voices and atmosphere."
-            copy="Interview packages, venue essays and social-ready edits share one visual language: bright, sculptural and premium."
-          />
-          <div className="flex justify-start lg:justify-end">
-            <a href="#/media" className="rounded-full border border-neutral-950/15 bg-white px-7 py-4 text-sm font-black uppercase tracking-[0.2em] text-neutral-950 transition-all duration-300 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white">
-              Open media room
-            </a>
-          </div>
-        </div>
-        <div className="mt-14 grid gap-5 lg:grid-cols-3">
-          {articles.map((article, index) => (
-            <ArticlePanel key={article.title} article={article} index={index} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ArticlePanel({ article, index }: { article: (typeof articles)[number]; index: number }) {
-  const variant: ShapeVariant = index === 0 ? "wave" : index === 1 ? "squircle" : "teardrop";
-
-  return (
-    <article data-reveal className="relative overflow-hidden rounded-[34px] bg-white p-4 shadow-[0_28px_80px_rgba(20,20,20,0.08)]">
-      <div className="relative h-[280px] sm:h-[330px] overflow-hidden rounded-[28px]" style={{ backgroundColor: article.color }}>
-        <ShapeImage src={article.image} alt={article.title} variant={variant} className="absolute left-1/2 top-1/2 h-[200px] w-[260px] -translate-x-1/2 -translate-y-1/2 sm:h-[250px] sm:w-[300px]" />
-        <span className="shape-plus absolute right-6 top-6 h-12 w-12 bg-white/75" />
-      </div>
-      <div className="p-5">
-        <p className="text-xs font-black uppercase tracking-[0.28em] text-neutral-400">{article.tag}</p>
-        <h3 className="mt-4 text-3xl font-black uppercase leading-[0.95] tracking-[-0.04em]">{article.title}</h3>
-        <p className="mt-4 text-base leading-7 text-neutral-600">{article.copy}</p>
-      </div>
-    </article>
-  );
-}
-
-function GalleryPreview() {
-  return (
-    <section className="relative overflow-hidden accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-      <div className="hidden lg:block absolute left-[-8rem] top-20 h-72 w-72 rounded-full decor-fox-200 blur-3xl" />
-      <div className="hidden lg:block absolute bottom-10 right-[-8rem] h-80 w-80 rounded-full decor-fox blur-3xl" />
-      <div className="mx-auto w-full max-w-[1600px]">
-        <SectionHeading
-          eyebrow="Gallery"
-          title="A visual archive of shaped moments."
-          copy="The gallery uses star frames, circles, puzzle crops and rich color fields to keep every image feeling authored."
-        />
-        <GalleryMosaic preview />
-      </div>
-    </section>
-  );
-}
-
-function CtaBand() {
-  return (
-    <section className="relative overflow-hidden accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-      <div className="mx-auto max-w-[1600px] overflow-hidden rounded-[44px] bg-neutral-950 text-white shadow-[0_46px_120px_rgba(20,20,20,0.18)]">
-        <div className="relative grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_0.85fr] lg:p-16">
-          <div className="absolute right-6 top-6 h-24 w-24 rounded-full decor-fox-200 sm:right-10 sm:top-10" />
-          <span className="shape-plus absolute bottom-10 right-20 h-16 w-16 shape-fox sm:bottom-12 sm:right-52" />
-          <div className="relative z-10">
-            <p className="text-xs font-black uppercase tracking-[0.34em] text-white/55">Brief the channel</p>
-            <h2 className="mt-6 max-w-4xl text-3xl font-black uppercase leading-[1] tracking-[-0.04em] sm:text-4xl lg:text-6xl xl:text-7xl">
-              Turn your event into an editorial experience.
-            </h2>
-            <p className="mt-7 max-w-2xl text-base leading-7 text-white/72 sm:text-lg">
-              Build a premium coverage package for stages, interviews, hospitality and behind-the-scenes storytelling.
-            </p>
-            <a href="#/contact" className="mt-10 inline-flex rounded-full bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-neutral-950 transition-all duration-300">
-              Contact the studio
-            </a>
-          </div>
-          <div className="relative z-10 hidden md:block min-h-[390px] overflow-hidden">
-            <ShapeImage src={images.portrait} alt="Speaker portrait" variant="wave" className="absolute left-0 top-8 h-[310px] w-[260px] border-[12px] border-neutral-950" />
-            <ShapeImage src={images.networking} alt="Networking event" variant="squircle" className="absolute bottom-0 right-0 h-[260px] w-[260px] border-[12px] border-neutral-950" />
-            <ShapeImage src={images.venue} alt="Venue arrival" variant="hexagon" className="absolute right-36 top-0 h-44 w-44 border-[10px] border-neutral-950" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function EventsPage() {
-  return (
-    <>
-      <PageHero
-        eyebrow="Events"
-        title="Formats for culture, commerce and spectacle."
-        copy="Special Events Channel packages live moments into premium editorial coverage with shaped photography, interviews and cinematic recaps."
-        image={images.audience}
-        color={colors.yellow}
-        shape="wave"
-      />
-      <section className="accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-        <div className="mx-auto max-w-[1600px]">
-          <SectionHeading
-            eyebrow="Event architecture"
-            title="Each event becomes a visual world."
-            copy="Use the formats independently or combine them into a complete channel package before, during and after the event."
-          />
-          <div className="mt-14 grid gap-5 md:grid-cols-2">
-            {eventSeries.map((event) => (
-              <EventTile key={event.title} event={event} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="overflow-hidden accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-        <div className="mx-auto grid max-w-[1600px] gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div data-reveal>
-            <p className="text-xs font-black uppercase tracking-[0.34em] text-neutral-500">Event flow</p>
-            <h2 className="mt-5 text-5xl font-black uppercase leading-[0.88] tracking-[-0.06em] sm:text-7xl">
-              Before. During. After. Always editorial.
-            </h2>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-neutral-600">
-              We frame the event as a campaign: anticipation assets, live room coverage, interview captures, visual recaps and archive-ready galleries.
+    <section id="what-we-do" className="overflow-visible bg-white px-6 py-24 lg:px-16 lg:py-32">
+      <div className="mx-auto w-full max-w-[1800px]">
+        {!detailed && (
+          <div data-reveal className="mb-16 grid gap-8 border-b border-black/15 pb-12 lg:mb-24 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+            <div>
+              <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl lg:text-6xl">
+                What We Do
+              </h2>
+            </div>
+            <p className="text-base leading-[1.5] text-black/75 sm:text-lg">
+              Focused media, reporting, and resources for the meetings and special events industry.
             </p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {[
-              ["01", "Pre-event visual treatment", colors.red],
-              ["02", "Live capture and interviews", colors.blue],
-              ["03", "Same-day editorial selects", colors.yellow],
-              ["04", "Post-event story packages", colors.green],
-            ].map(([number, title, color]) => (
-              <div key={number} data-reveal className="relative min-h-[260px] overflow-hidden rounded-[34px] p-8" style={{ backgroundColor: color }}>
-                <span className="shape-plus absolute right-8 top-8 h-14 w-14 bg-white/60" />
-                <p className="text-sm font-black uppercase tracking-[0.25em] text-neutral-950/55">{number}</p>
-                <h3 className="mt-20 text-3xl font-black uppercase leading-[0.95] tracking-[-0.04em]">{title}</h3>
+        )}
+
+        <div className={cn("flex flex-col", detailed ? "gap-20 lg:gap-32" : "gap-14 lg:gap-20")}>
+          {servicesList.map((service) => (
+            <article
+              key={service.number}
+              data-reveal
+              className={cn(
+                "group relative rounded-[12px] p-6 text-black sm:p-10",
+                detailed ? "lg:min-h-[520px] lg:p-[60px]" : "lg:min-h-[380px] lg:p-11",
+              )}
+              style={{
+                backgroundColor: service.bg,
+                border: `10px solid ${service.bg}`,
+              }}
+            >
+              <div
+                className={cn(
+                  "grid items-center gap-8 lg:grid-cols-[1fr_1.05fr]",
+                  detailed ? "lg:min-h-[400px]" : "lg:min-h-[300px]",
+                )}
+              >
+                <div className="relative z-10 flex flex-col items-start justify-end lg:self-end">
+                  {detailed && (
+                    <span className="mb-4 inline-block text-sm font-bold uppercase tracking-[0.2em] text-black/65">
+                      {service.number}
+                    </span>
+                  )}
+                  <h3 className="max-w-[560px] text-3xl font-bold leading-[1.05] tracking-[-0.04em] sm:text-4xl lg:text-[44px]">
+                    {service.title}
+                  </h3>
+                  <p className="mt-4 max-w-[520px] text-base leading-[1.45] text-black/80 sm:text-lg">
+                    {detailed ? service.servicesCopy : service.homeCopy}
+                  </p>
+                  <a
+                    href={detailed ? "/contact" : "/services"}
+                    className="mt-7 inline-flex items-center justify-between gap-10 rounded-full bg-white px-5 py-2.5 text-[16px] font-bold text-black transition-colors duration-200 hover:bg-black hover:text-white"
+                  >
+                    <span>{detailed ? "Send Message" : "View All Services"}</span>
+                    <ArrowIcon />
+                  </a>
+                </div>
+
+                <div className={cn("relative", detailed ? "lg:-my-20 lg:-mr-10" : "lg:-my-12 lg:-mr-8")}>
+                  <div className="overflow-hidden rounded-[12px] shadow-[0_28px_70px_rgba(0,0,0,0.22)]">
+                    <img
+                      src={service.image}
+                      alt={service.title}
+                      className={cn(
+                        "aspect-[16/11] w-full object-cover transition-transform duration-700 group-hover:scale-105 lg:aspect-auto",
+                        detailed ? "lg:h-[540px]" : "lg:h-[390px]",
+                      )}
+                    />
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
+            </article>
+          ))}
         </div>
-      </section>
-      <CtaBand />
-    </>
+
+        {!detailed && (
+          <div data-reveal className="mt-20 flex justify-center lg:mt-28">
+            <a href="/services" className="mm-btn-dark">
+              <span>View All Services</span>
+              <ArrowIcon />
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
-function MediaPage() {
+function OurGoalSection() {
+  return (
+    <section className="bg-[#EFEFEF] px-6 py-24 lg:px-16 lg:py-32">
+      <div className="mx-auto grid w-full max-w-[1800px] gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div data-reveal>
+          <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl lg:text-6xl">
+            Our Goal
+          </h2>
+          <span className="mt-5 block h-1.5 w-16 rounded-full bg-[#89BF89]" aria-hidden="true" />
+        </div>
+        <div data-reveal className="space-y-6">
+          <p className="text-lg leading-[1.55] text-black/85 sm:text-xl">
+            Our goal is simple: to go behind-the-scenes of some of today’s most exciting events and conferences to provide you with the tools you need as both a consumer and professional to enable you to make smart decisions that affect your daily life, your business, your career. Additionally, we will bring you original special events programming highlighting this exciting profession.
+          </p>
+          <p className="text-lg font-bold leading-[1.5] text-black sm:text-xl">
+            So, sit back, relax, point, click and experience the Special Events Channel. Enjoy!
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ConnectSection({ isPage = false }: { isPage?: boolean }) {
+  return (
+    <section className={cn("bg-[#89BF89] px-6 py-24 lg:px-16 lg:py-32", isPage && "pt-36 lg:pt-44")}>
+      <div className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div data-reveal>
+          <p className="inline-block rounded-full bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-black">
+            LET&apos;S CONNECT
+          </p>
+          {isPage ? (
+            <h1 className="mt-4 text-[clamp(2.75rem,5.5vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.05em] text-black">
+              Connect with Special Events Channel
+            </h1>
+          ) : (
+            <h2 className="mt-4 text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl lg:text-6xl">
+              Connect with Special Events Channel
+            </h2>
+          )}
+          <p className="mt-6 text-lg font-medium leading-[1.5] text-black/75 sm:text-xl">
+            Every Connection Has a Beginning
+          </p>
+        </div>
+        <ContactForm />
+      </div>
+    </section>
+  );
+}
+
+function AboutPage() {
+  return (
+    <section className="bg-[#F5F6F5] px-6 pb-24 pt-36 lg:px-16 lg:pb-32 lg:pt-44">
+      <div className="mx-auto grid max-w-[1800px] gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div data-reveal className="space-y-6 text-black">
+          <h1 className="text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.98] tracking-[-0.05em]">
+            Get to Know Us
+          </h1>
+          <p className="text-lg leading-[1.55] sm:text-xl">
+            Welcome to the Special Events Channel – your all-access pass to some of the most exclusive and exciting events, meetings, and conferences. From audio and web-casts to newsletters and local events, we hope to bring you this and more.
+          </p>
+          <p className="text-lg leading-[1.55]">
+            As an industry-focused media platform, we highlight the people, planning, and programming behind today&apos;s live gatherings.
+          </p>
+          <p className="text-lg leading-[1.55]">
+            Whether you are an event professional or an engaged audience member, we share practical perspectives to keep you informed and inspired.
+          </p>
+        </div>
+        <div
+          data-reveal
+          className="overflow-hidden rounded-[12px] border-[10px] border-[#89BF89]"
+        >
+          <img
+            src={images.venue}
+            alt="Special Events Channel"
+            className="aspect-[16/11] w-full object-cover"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServicesPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Media"
-        title="Interview rooms, visual essays and campaign-ready edits."
-        copy="A bright editorial media system for guests, speakers, creative directors, venues and hospitality teams."
-        image={images.interview}
-        color={colors.blue}
-        shape="blob"
-      />
-      <section className="accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-        <div className="mx-auto max-w-[1600px]">
-          <SectionHeading
-            eyebrow="Editorial slate"
-            title="Made for stories that move across every screen."
-            copy="Each media product is composed with oversized type, immersive images and a geometry-led identity system."
-          />
-          <div className="mt-14 grid gap-5 lg:grid-cols-3">
-            {articles.map((article, index) => (
-              <ArticlePanel key={article.title} article={article} index={index} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-        <div className="mx-auto grid max-w-[1600px] gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div className="relative min-h-[620px] overflow-hidden rounded-[44px] accent-bg" data-reveal>
-            <ShapeImage src={images.portrait} alt="Editorial speaker portrait" variant="wave" className="absolute left-10 top-12 hidden md:block h-[360px] w-[300px] border-[12px] border-neutral-950" />
-            <ShapeImage src={images.audience} alt="Audience reaction" variant="squircle" className="absolute bottom-10 right-10 hidden md:block h-[300px] w-[300px] border-[14px] border-fox" />
-            <ShapeImage src={images.backstage} alt="Backstage crew" variant="hexagon" className="absolute right-20 top-24 hidden md:block h-52 w-52 border-[10px] border-fox" />
-            <span className="shape-plus absolute bottom-24 left-24 h-20 w-20 decor-fox" />
-          </div>
+      <section className="bg-[#F5F6F5] px-6 pb-20 pt-36 text-center lg:px-16 lg:pb-24 lg:pt-44">
+        <div className="mx-auto max-w-4xl">
           <div data-reveal>
-            <p className="text-xs font-black uppercase tracking-[0.34em] text-neutral-500">Media grammar</p>
-            <h2 className="mt-5 text-5xl font-black uppercase leading-[0.88] tracking-[-0.06em] sm:text-7xl">Fast enough for the feed, designed enough for the archive.</h2>
-            <p className="mt-7 text-lg leading-8 text-neutral-600">
-              The visual system balances production speed with art direction: soft overlays, geometric crops, color-coded storylines and typography that feels like a magazine cover.
+            <h1 className="text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.98] tracking-[-0.05em] text-black">
+              What We Do
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-[1.5] text-black/85 sm:text-xl">
+              Editorial coverage, research reports, broadcasts, and industry discussions for meetings and special events.
             </p>
           </div>
         </div>
       </section>
-      <CtaBand />
-    </>
-  );
-}
-
-function GalleryPage() {
-  return (
-    <>
-      <PageHero
-        eyebrow="Gallery"
-        title="A sculptural archive for event photography."
-        copy="Open each visual to see how the channel treats stages, audiences, interviews, venues and hospitality as a cohesive campaign world."
-        image={images.venue}
-        color={colors.green}
-        shape="squircle"
-      />
-      <section className="accent-bg-200 px-5 py-24 lg:px-8 lg:py-32">
-        <div className="mx-auto max-w-[1600px]">
-          <GalleryMosaic />
-        </div>
-      </section>
-      <CtaBand />
+      <WhatWeDoSection detailed />
     </>
   );
 }
 
 function ContactPage() {
-  return (
-    <>
-      <PageHero
-        eyebrow="Contact"
-        title="Brief a premium event story."
-        copy="Send a concise note for coverage packages, interviews, gallery systems and editorial event campaigns."
-        image={images.networking}
-        color={colors.red}
-        shape="rounded"
-      />
-      <section className="relative overflow-hidden overflow-x-hidden accent-bg-200 px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32 box-border">
-        <div className="hidden lg:block absolute left-[-12rem] top-10 h-96 w-96 rounded-full decor-fox blur-3xl" />
-        <div className="hidden lg:block absolute bottom-0 right-[-12rem] h-96 w-96 rounded-full decor-fox-200 blur-3xl" />
-        <div className="mx-auto grid w-full max-w-[1600px] gap-10 grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] lg:items-start min-w-0 max-w-full">
-          <div data-reveal className="min-w-0 w-full">
-            <p className="text-xs font-black uppercase tracking-[0.34em] text-neutral-500">Secure inquiry</p>
-            <h2 className="mt-5 max-w-full break-words text-4xl font-black uppercase leading-[1] tracking-[-0.05em] sm:text-5xl lg:text-6xl">One clean form. Protected by invisible checks.</h2>
-            <p className="mt-7 max-w-full text-base leading-7 text-neutral-600 sm:text-lg">
-              The contact flow includes hidden CAPTCHA fields, timing checks, message limits and a GoDaddy-compatible PHP handler for server-side validation.
-            </p>
-            <a href="mailto:info@specialeventschannel.com" className="mt-8 inline-flex w-full max-w-full justify-center rounded-full bg-neutral-950 px-4 py-4 text-[0.78rem] font-black uppercase tracking-[0.12em] text-center text-white transition-all duration-300 hover-fox sm:w-auto sm:px-6 sm:text-sm sm:tracking-[0.18em] whitespace-normal break-words">
-              info@specialeventschannel.com
-            </a>
-          </div>
-          <ContactForm />
-        </div>
-      </section>
-    </>
-  );
-}
-
-function PageHero({
-  eyebrow,
-  title,
-  copy,
-  image,
-  color,
-  shape,
-}: {
-  eyebrow: string;
-  title: string;
-  copy: string;
-  image: string;
-  color: string;
-  shape: ShapeVariant;
-}) {
-  return (
-    <section className="relative isolate min-h-[82svh] overflow-hidden accent-bg-200 pt-28">
-      <img src={image} alt={title} className="absolute inset-0 -z-20 h-full w-full object-cover" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,250,241,0.98),rgba(255,250,241,0.82),rgba(255,250,241,0.42))]" />
-      <FloatingSymbols density="section" />
-      <div className="mx-auto grid min-h-[calc(82svh-7rem)] max-w-[1600px] items-center gap-10 px-5 pb-16 lg:grid-cols-[1fr_0.85fr] lg:px-8">
-        <div data-reveal>
-          <p className="text-xs font-black uppercase tracking-[0.36em] text-neutral-500">{eyebrow}</p>
-          <h1 className="mt-6 max-w-5xl text-[clamp(3rem,8vw,6rem)] font-black uppercase leading-[0.8] tracking-[-0.08em] text-neutral-950">{title}</h1>
-          <p className="mt-8 max-w-2xl text-xl leading-8 text-neutral-700 sm:text-2xl sm:leading-9">{copy}</p>
-        </div>
-        <div className="relative hidden min-h-[520px] lg:block" aria-hidden="true">
-          <div className="absolute inset-x-4 bottom-12 top-10 rounded-[40px]" style={{ backgroundColor: color }} />
-          <ShapeImage src={image} alt="Editorial feature" variant={shape} className="absolute left-1/2 top-1/2 h-[390px] w-[480px] -translate-x-1/2 -translate-y-1/2 shadow-[0_44px_100px_rgba(20,20,20,0.22)]" />
-          <ShapeImage src={images.gala} alt="Event detail" variant="squircle" className="absolute bottom-2 right-2 h-32 w-32 border-[10px] border-fox-200" />
-          <span className="shape-plus absolute left-2 top-4 h-20 w-20 bg-white/70" />
-        </div>
-        <div className="relative lg:hidden mt-10 h-[220px] overflow-hidden rounded-[32px] bg-white/15 sm:h-[260px]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,111,97,0.16),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(34,193,195,0.12),transparent_30%)]" />
-          <ShapeImage src={image} alt="Editorial feature" variant={shape} className="absolute inset-4 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)]" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function GalleryMosaic({ preview = false }: { preview?: boolean }) {
-  const [active, setActive] = useState<(typeof galleryItems)[number] | null>(null);
-  const items = preview ? galleryItems.slice(0, 5) : galleryItems;
-
-  return (
-    <>
-      <div className="mt-14 grid auto-rows-[280px] gap-5 lg:grid-cols-12">
-        {items.map((item) => (
-          <button
-            key={item.title}
-            data-reveal
-            type="button"
-            onClick={() => setActive(item)}
-            className={cn("group relative overflow-hidden rounded-[34px] text-left shadow-[0_32px_80px_rgba(20,20,20,0.08)]", item.className)}
-            style={{ backgroundColor: item.color }}
-          >
-            <ShapeImage src={item.image} alt={item.title} variant={item.shape} className="absolute left-1/2 top-1/2 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,0.46))]" />
-            <span className="shape-plus absolute right-6 top-6 h-12 w-12 bg-white/70 transition-transform duration-500 group-hover:rotate-12" />
-            <span className="absolute bottom-6 left-6 text-sm font-black uppercase tracking-[0.22em] text-white">{item.title}</span>
-          </button>
-        ))}
-      </div>
-      <AnimatePresence>{active && <ImagePreview item={active} onClose={() => setActive(null)} />}</AnimatePresence>
-    </>
-  );
-}
-
-function ImagePreview({ item, onClose }: { item: (typeof galleryItems)[number]; onClose: () => void }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[80] grid place-items-center bg-white/90 p-5 backdrop-blur-2xl"
-      role="dialog"
-      aria-modal="true"
-      aria-label={item.title}
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ scale: 0.92, y: 30 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.96, y: 10 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative h-[82vh] w-full max-w-[1600px] overflow-hidden rounded-[44px] shadow-[0_50px_130px_rgba(20,20,20,0.2)]"
-        style={{ backgroundColor: item.color }}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <img src={item.image} alt={item.title} className="h-full w-full object-cover mix-blend-multiply" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,0.48))]" />
-        <h2 className="absolute bottom-8 left-6 right-6 text-4xl font-black uppercase leading-[0.9] tracking-[-0.05em] text-white sm:right-28 sm:text-7xl">{item.title}</h2>
-        <button type="button" onClick={onClose} className="absolute right-6 top-6 rounded-full bg-white px-5 py-3 text-xs font-black uppercase tracking-[0.2em] text-neutral-950">
-          Close
-        </button>
-      </motion.div>
-    </motion.div>
-  );
+  return <ConnectSection isPage />;
 }
 
 function ContactForm() {
   const [status, setStatus] = useState<ContactState>("idle");
-  const [statusMessage, setStatusMessage] = useState("Messages are limited to 900 characters and validated server-side.");
+  const [statusMessage, setStatusMessage] = useState(
+    "By submitting, you agree to be contacted regarding your inquiry. We respect your privacy.",
+  );
   const [message, setMessage] = useState("");
   const startedAt = useRef(Math.floor(Date.now() / 1000));
 
@@ -1046,38 +695,54 @@ function ContactForm() {
   };
 
   return (
-    <form data-reveal onSubmit={handleSubmit} className="relative min-w-0 w-full max-w-full overflow-hidden rounded-[40px] border border-white/70 bg-white/72 p-4 shadow-[0_42px_120px_rgba(20,20,20,0.1)] backdrop-blur-2xl sm:p-6 md:p-8 box-border">
-      <div className="hidden sm:block absolute right-8 top-8 h-24 w-24 rounded-full decor-fox-200" />
-      <span className="hidden sm:block shape-plus absolute bottom-8 left-8 h-16 w-16 shape-fox" />
-      <div className="relative grid gap-5 sm:grid-cols-2 min-w-0 max-w-full">
-        <label className="grid w-full gap-2 text-sm font-bold text-neutral-600 min-w-0">
+    <form
+      data-reveal
+      onSubmit={handleSubmit}
+      className="relative w-full rounded-[12px] border-2 border-black bg-white p-6 sm:p-10"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="grid gap-2 text-sm font-bold text-black">
           Name
-          <input name="name" required maxLength={80} className="w-full max-w-full box-border rounded-[22px] border border-neutral-200 bg-white px-4 py-4 text-base text-neutral-950 outline-none transition focus:border-neutral-950" placeholder="Your name" />
+          <input
+            name="name"
+            required
+            maxLength={80}
+            className="w-full rounded-[12px] border border-black/20 bg-[#EFEFEF] px-4 py-3.5 text-base text-black outline-none transition focus:border-black focus:bg-white"
+            placeholder="Name"
+          />
         </label>
-        <label className="grid w-full gap-2 text-sm font-bold text-neutral-600 min-w-0">
+        <label className="grid gap-2 text-sm font-bold text-black">
           Email
-          <input name="email" required type="email" maxLength={120} className="w-full max-w-full box-border rounded-[22px] border border-neutral-200 bg-white px-4 py-4 text-base text-neutral-950 outline-none transition focus:border-neutral-950" placeholder="name@example.com" />
+          <input
+            name="email"
+            required
+            type="email"
+            maxLength={120}
+            className="w-full rounded-[12px] border border-black/20 bg-[#EFEFEF] px-4 py-3.5 text-base text-black outline-none transition focus:border-black focus:bg-white"
+            placeholder="Email"
+          />
         </label>
-        <label className="grid w-full gap-2 text-sm font-bold text-neutral-600 min-w-0 sm:col-span-2">
-          Project type
-          <select name="interest" required className="w-full max-w-full box-border rounded-[22px] border border-neutral-200 bg-white px-4 py-4 text-base text-neutral-950 outline-none transition focus:border-neutral-950">
-            <option value="Event coverage">Event coverage</option>
-            <option value="Interview package">Interview package</option>
-            <option value="Gallery and media archive">Gallery and media archive</option>
-            <option value="Full editorial campaign">Full editorial campaign</option>
-          </select>
+        <label className="grid gap-2 text-sm font-bold text-black sm:col-span-2">
+          Company / Organization
+          <input
+            name="interest"
+            required
+            maxLength={120}
+            className="w-full rounded-[12px] border border-black/20 bg-[#EFEFEF] px-4 py-3.5 text-base text-black outline-none transition focus:border-black focus:bg-white"
+            placeholder="Company / Organization"
+          />
         </label>
-        <label className="grid w-full gap-2 text-sm font-bold text-neutral-600 min-w-0 sm:col-span-2">
-          Message
+        <label className="grid gap-2 text-sm font-bold text-black sm:col-span-2">
+          How Can We Help?
           <textarea
             name="message"
             required
             maxLength={900}
-            rows={7}
+            rows={5}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            className="w-full max-w-full box-border resize-none rounded-[24px] border border-neutral-200 bg-white px-4 py-4 text-base text-neutral-950 outline-none transition focus:border-neutral-950"
-            placeholder="Tell us about the event, city, date window and coverage goals."
+            className="w-full resize-none rounded-[12px] border border-black/20 bg-[#EFEFEF] px-4 py-3.5 text-base text-black outline-none transition focus:border-black focus:bg-white"
+            placeholder="How Can We Help?"
           />
         </label>
       </div>
@@ -1089,278 +754,81 @@ function ContactForm() {
       </div>
       <input type="hidden" name="startedAt" value={startedAt.current} />
       <input type="hidden" name="formVersion" value="sec-v1" />
-      <div className="relative mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className={cn("text-sm leading-6", status === "success" ? "text-emerald-700" : status === "error" ? "text-red-600" : "text-neutral-500")}>{statusMessage}</p>
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          className="rounded-full bg-neutral-950 px-7 py-4 text-sm font-black uppercase tracking-[0.2em] text-white transition-all duration-300 hover-fox disabled:cursor-wait disabled:opacity-60"
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p
+          className={cn(
+            "text-sm leading-6",
+            status === "success" ? "font-semibold text-black" : status === "error" ? "font-semibold text-black" : "text-black/65",
+          )}
         >
-          {status === "sending" ? "Sending" : "Send inquiry"}
+          {statusMessage}
+        </p>
+        <button type="submit" disabled={status === "sending"} className="mm-btn-dark disabled:cursor-wait disabled:opacity-60">
+          <span>{status === "sending" ? "Sending" : "Send Message"}</span>
+          <ArrowIcon />
         </button>
       </div>
     </form>
   );
 }
 
-function SectionHeading({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
-  return (
-    <div data-reveal className="max-w-4xl">
-      <p className="text-xs font-black uppercase tracking-[0.34em] text-neutral-500">{eyebrow}</p>
-      <h2 className="mt-5 text-4xl font-black uppercase leading-[0.88] tracking-[-0.06em] text-neutral-950 sm:text-6xl lg:text-8xl">{title}</h2>
-      <p className="mt-7 max-w-2xl text-lg leading-8 text-neutral-600">{copy}</p>
-    </div>
-  );
-}
-
-function ShapeImage({ src, alt, variant, className }: { src: string; alt: string; variant: ShapeVariant; className?: string }) {
-  return (
-    <motion.figure
-      className={cn("relative overflow-hidden bg-white shadow-[0_22px_60px_rgba(20,20,20,0.15)]", className)}
-      style={shapeStyles[variant]}
-      initial={{ opacity: 0, scale: 0.92, rotate: -1.5 }}
-      whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-      viewport={{ once: true, amount: 0.28 }}
-      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <img src={src} alt={alt} className="h-full w-full object-cover" />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0)_45%,rgba(0,0,0,0.12))]" />
-    </motion.figure>
-  );
-}
-
-function FloatingSymbols({ density }: { density: "hero" | "section" }) {
-  const symbols = density === "hero" ? [
-    { className: "left-[4%] top-[18%] h-16 w-16", color: colors.yellow, delay: 0 },
-    { className: "left-[48%] top-[12%] h-10 w-10", color: colors.green, delay: 0.8 },
-    { className: "right-[8%] top-[22%] h-14 w-14", color: colors.blue, delay: 1.2 },
-    { className: "bottom-[12%] left-[42%] h-12 w-12", color: colors.red, delay: 0.4 },
-  ] : [
-    { className: "left-[3%] top-[18%] h-12 w-12", color: colors.blue, delay: 0 },
-    { className: "right-[7%] top-[20%] h-14 w-14", color: colors.red, delay: 0.5 },
-    { className: "bottom-[12%] right-[18%] h-10 w-10", color: colors.green, delay: 1 },
-  ];
-
-  return (
-    <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {symbols.map((symbol) => (
-        <motion.span
-          key={`${symbol.className}-${symbol.color}`}
-          className={cn("shape-plus absolute opacity-80 mix-blend-multiply", symbol.className)}
-          style={{ backgroundColor: symbol.color }}
-          animate={{ y: [0, -18, 0], rotate: [0, 9, 0] }}
-          transition={{ duration: 6.5, delay: symbol.delay, repeat: Infinity, ease: "easeInOut" }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function SiteFooter({ page }: { page: PageKey }) {
   return (
-    <footer className="accent-bg-200 px-5 pt-16 pb-6">
-      <div className="mx-auto max-w-[1600px]">
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_0.9fr_1fr_1.1fr] gap-6 items-stretch">
-
-          {/* Brand Info (Transparent) */}
-          <div className="flex flex-col py-6 pr-4">
-            <div>
-              <div className="flex items-center gap-3.5">
-                <div className="box-fox rounded-lg p-3 flex items-center justify-center">
-                  <div className="bg-white rounded-md p-2 flex items-center justify-center">
-                    <img
-                      src="/images/header-logo-transparent.png"
-                      alt="Special Events Channel logo"
-                      className="logo-glow h-12 w-auto object-contain"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <p className="max-w-[320px] text-base leading-7 text-neutral-600 font-medium mt-6">
-                Crafting immersive event stories and premium digital archives with elegance,
-                creativity, and cinematic art direction.
-              </p>
-            </div>
-          </div>
-
-          {/* Navigation Card */}
-          <div className="bg-white rounded-[34px] p-8 border border-black/5 shadow-sm flex flex-col justify-between min-h-[380px]">
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <span className="w-2.5 h-2.5 rounded-full dot-fox" />
-                <span className="uppercase tracking-[4px] text-[11px] text-neutral-500 font-black">
-                  Navigation
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-4.5">
-                {NAV_ITEMS.map((item) => (
-                  <a
-                    key={item.key}
-                    href={item.href}
-                    className={cn(
-                      "uppercase text-[18px] tracking-[1.5px] font-black transition-all duration-300 relative inline-block w-fit group",
-                      page === item.key
-                        ? "text-neutral-950"
-                        : "text-neutral-400 hover:text-neutral-950"
-                    )}
-                  >
-                    {item.label}
-                    <span
-                      className={cn(
-                        "absolute -bottom-0.5 left-0 h-0.5 dot-fox transition-all duration-300",
-                        page === item.key ? "w-full" : "w-0 group-hover:w-full"
-                      )}
-                    />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Newsletter Card */}
-          <div className="bg-white rounded-[34px] p-8 border border-black/5 shadow-sm flex flex-col justify-between min-h-[380px]">
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <span className="w-2.5 h-2.5 rounded-full dot-fox" />
-                <span className="uppercase tracking-[4px] text-[11px] text-neutral-500 font-black">
-                  Newsletter
-                </span>
-              </div>
-              
-              <h4 className="text-lg font-black uppercase tracking-tight text-neutral-950 leading-tight">
-                Subscribe to the editorial feed
-              </h4>
-              <p className="text-xs text-neutral-500 leading-relaxed mt-2.5">
-                Get weekly production notes, cinematic previews, and event diaries.
-              </p>
-            </div>
-
-            <form 
-              onSubmit={(e) => {
-                e.preventDefault();
-                alert("Thank you for subscribing!");
-                (e.target as HTMLFormElement).reset();
-              }}
-              className="mt-6 flex flex-col gap-3.5"
-            >
-              <input
-                required
-                type="email"
-                placeholder="name@email.com"
-                className="w-full rounded-full border border-neutral-200 bg-white px-4 py-3 text-xs text-neutral-950 outline-none transition focus:border-neutral-950"
+    <footer className="bg-black px-6 pb-10 pt-20 text-white lg:px-16">
+      <div className="mx-auto max-w-[1800px]">
+        <div className="grid grid-cols-1 gap-12 pb-16 md:grid-cols-3">
+          <div>
+            <a href="/" className="inline-flex rounded-[12px] bg-white px-4 py-2.5">
+              <img
+                src="/images/logo.png"
+                alt="Special Events Channel"
+                className="h-12 w-auto object-contain sm:h-14"
               />
-              <button
-                type="submit"
-                className="w-full rounded-full bg-neutral-950 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.2em] text-white transition hover-fox"
-              >
-                Join the list
-              </button>
-            </form>
+            </a>
+            <p className="mt-6 text-sm leading-6 text-white/75">everyday is a special event</p>
           </div>
 
-          {/* Connect Card */}
-          <div className="bg-neutral-950 rounded-[34px] p-8 border border-white/5 shadow-md text-white flex flex-col justify-between min-h-[380px]">
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <span className="w-2.5 h-2.5 rounded-full dot-fox" />
-                <span className="uppercase tracking-[4px] text-[11px] text-neutral-400 font-black">
-                  Connect
-                </span>
-              </div>
+          <div>
+            <div className="flex flex-col gap-3">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  className={cn(
+                    "w-fit text-base font-bold tracking-[-0.02em] transition",
+                    page === item.key ? "text-[#89BF89]" : "text-white hover:text-[#BBD6BB]",
+                  )}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
 
+          <div className="flex flex-col justify-between">
+            <div>
+              <p className="text-lg font-bold tracking-[-0.02em] text-white">Need Help Planning your event?</p>
               <a
-                href="mailto:info@specialeventschannel.com"
-                className="inline-block text-white text-[16px] font-bold tracking-wide hover-fox-text transition duration-300 break-all"
+                href="https://renaissanceevents.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-2 inline-block"
               >
-                info@specialeventschannel.com
+                <p className="text-base font-bold text-[#89BF89] transition group-hover:text-white">
+                  Trust the Experts.
+                </p>
+                <p className="mt-3 text-sm font-bold uppercase tracking-[0.22em] text-white/75 transition group-hover:text-[#89BF89]">
+                  RENAISSANCE
+                </p>
               </a>
             </div>
-
-            <a
-              href="#/contact"
-              className="w-full bg-[#1b1b1b] rounded-full px-3 py-2 flex items-center gap-4 hover-fox group transition-all duration-300 shadow-inner mt-6"
-            >
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-black text-lg transition-transform duration-300 group-hover:translate-x-2">
-                →
-              </div>
-
-              <span className="uppercase text-white tracking-[2.5px] text-[11px] font-black">
-                Brief the channel
-              </span>
-            </a>
-          </div>
-
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="mt-5 bg-white rounded-[28px] px-8 py-6 border border-black/5 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
-          <p className="uppercase tracking-[3px] text-[11px] text-neutral-500 font-bold">
-            © 2026 Special Events Channel. All rights reserved.
-          </p>
-
-          <div className="flex items-center gap-8">
-            <a
-              href="#/privacy"
-              className="uppercase tracking-[2px] text-[11px] text-neutral-500 font-bold hover-fox-text transition"
-            >
-              Privacy Policy
-            </a>
-
-            <a
-              href="#/terms"
-              className="uppercase tracking-[2px] text-[11px] text-neutral-500 font-bold hover-fox-text transition"
-            >
-              Terms of Service
-            </a>
           </div>
         </div>
 
+        <div className="border-t border-white/15 pt-8 text-xs font-bold uppercase tracking-[0.14em] text-white/60">
+          <p>© 2026 SPECIAL EVENTS CHANNEL. ALL RIGHTS RESERVED.</p>
+        </div>
       </div>
     </footer>
-  );
-}
-
-function CookieConsent() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(window.localStorage.getItem("sec:cookie-consent") !== "set");
-  }, []);
-
-  const close = () => {
-    window.localStorage.setItem("sec:cookie-consent", "set");
-    setVisible(false);
-  };
-
-  if (!visible) {
-    return null;
-  }
-
-  return (
-    <motion.aside
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 24 }}
-      className="fixed bottom-5 left-5 right-5 z-[90] mx-auto max-w-3xl rounded-[28px] border border-white/75 bg-white/82 p-4 shadow-[0_30px_90px_rgba(20,20,20,0.16)] backdrop-blur-2xl sm:p-5"
-      role="dialog"
-      aria-label="Cookie consent"
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm leading-6 text-neutral-600">
-          This site uses essential cookies for preferences and anti-spam form protection. No social media trackers are included.
-        </p>
-        <div className="flex gap-2">
-          <button type="button" onClick={close} className="rounded-full bg-neutral-100 px-5 py-3 text-xs font-black uppercase tracking-[0.18em] text-neutral-700 transition hover:bg-neutral-200">
-            Essential only
-          </button>
-          <button type="button" onClick={close} className="rounded-full bg-neutral-950 px-5 py-3 text-xs font-black uppercase tracking-[0.18em] text-white transition hover-fox">
-            Accept
-          </button>
-        </div>
-      </div>
-    </motion.aside>
   );
 }
