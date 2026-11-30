@@ -273,7 +273,7 @@ function SiteNav({ page }: { page: PageKey }) {
 
   return (
     <header
-      className="fixed left-0 right-0 top-0 z-50 border-b border-black/10 bg-[linear-gradient(0deg,#89bf89_0%,#dcecdc_45%,#ffffff_100%)] backdrop-blur-md"
+      className="fixed left-0 right-0 top-0 z-50 border-b border-black/10 bg-[linear-gradient(180deg,#89bf89_0%,#dcecdc_45%,#ffffff_100%)] backdrop-blur-md"
       data-lenis-prevent
     >
       <nav className="mx-auto flex h-20 w-full max-w-[1800px] items-center justify-between px-6 lg:h-24 lg:px-16">
