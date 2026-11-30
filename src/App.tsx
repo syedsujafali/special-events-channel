@@ -55,7 +55,7 @@ const servicesList: Array<{
     title: "Industry Coverage",
     homeCopy: "Meetings, conferences and events.",
     servicesCopy: "Meetings, conferences and events.",
-    image: images.hero,
+    image: "/images/service-industry-coverage.jpg",
     bg: logoColors.primary,
   },
   {
@@ -63,7 +63,7 @@ const servicesList: Array<{
     title: "Reports & Insights",
     homeCopy: "Industry reports and event research.",
     servicesCopy: "Industry reports and event research.",
-    image: images.audience,
+    image: "/images/service-reports-insights.jpg",
     bg: logoColors.primary,
   },
   {
@@ -71,7 +71,7 @@ const servicesList: Array<{
     title: "Media & Webcasts",
     homeCopy: "Audio, video and online broadcasts.",
     servicesCopy: "Audio, video and online broadcasts.",
-    image: images.backstage,
+    image: "/images/service-media-webcasts.jpg",
     bg: logoColors.primary,
   },
   {
@@ -79,7 +79,7 @@ const servicesList: Array<{
     title: "Education & Discussions",
     homeCopy: "Expert knowledge and industry practices.",
     servicesCopy: "Expert knowledge and industry practices.",
-    image: images.networking,
+    image: "/images/service-education-discussions.jpg",
     bg: logoColors.primary,
   },
   {
@@ -87,7 +87,7 @@ const servicesList: Array<{
     title: "Advertising & Sponsorship",
     homeCopy: "Opportunities for brands and businesses.",
     servicesCopy: "Opportunities for brands and businesses.",
-    image: images.gala,
+    image: "/images/service-advertising-sponsorship.jpg",
     bg: logoColors.primary,
   },
   {
@@ -96,7 +96,7 @@ const servicesList: Array<{
     homeCopy: "Discussions with leading industry experts.",
     servicesCopy:
       "Join us for a lively and timely discussion with a leading expert in the industry into the business practices of today's professionals.",
-    image: images.interview,
+    image: "/images/service-executive-corner.jpg",
     bg: logoColors.primary,
   },
 ];
@@ -273,11 +273,15 @@ function SiteNav({ page }: { page: PageKey }) {
 
   return (
     <header
-      className="fixed left-0 right-0 top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur-md"
+      className="fixed left-0 right-0 top-0 z-50 border-b border-black/10 bg-[linear-gradient(0deg,#89bf89_0%,#dcecdc_45%,#ffffff_100%)] backdrop-blur-md"
       data-lenis-prevent
     >
       <nav className="mx-auto flex h-20 w-full max-w-[1800px] items-center justify-between px-6 lg:h-24 lg:px-16">
-        <a href="/" className="flex flex-shrink-0 items-center" aria-label="Special Events Channel Home">
+        <a
+          href="/"
+          className="flex flex-shrink-0 items-center"
+          aria-label="Special Events Channel Home"
+        >
           <img
             src="/images/logo.png"
             alt="Special Events Channel"
@@ -329,7 +333,9 @@ function SiteNav({ page }: { page: PageKey }) {
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "flex items-center justify-between rounded-lg px-3 py-2.5 text-base font-bold tracking-[-0.02em] transition",
-                  page === item.key ? "bg-[#DCECDC] text-black" : "text-black hover:bg-[#EFEFEF]",
+                  page === item.key
+                    ? "bg-[linear-gradient(0deg,#89bf89_0%,#dcecdc_50%,#ffffff_100%)] text-black"
+                    : "text-black hover:bg-[#EFEFEF]",
                 )}
               >
                 <span>{item.label}</span>
@@ -354,41 +360,41 @@ function HomePage() {
   );
 }
 
+const heroSlides = [
+  { src: "/images/hero-business-keynote.jpg", alt: "Corporate keynote conference stage" },
+  { src: "/images/hero-business-panel.jpg", alt: "Executive leadership panel discussion" },
+  { src: "/images/hero-business-networking.jpg", alt: "Corporate networking reception" },
+  { src: "/images/hero-business-summit.jpg", alt: "Executive business summit roundtable" },
+];
+
 function HeroSection() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
-    const element = videoRef.current;
-    if (!element) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 4500);
 
-    const playPromise = element.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        element.muted = true;
-        element.play().catch(() => {
-          // video autoplay blocked
-        });
-      });
-    }
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
     <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-black pt-[74px]">
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
-        poster={encodeURI(images.hero)}
-      >
-        <source src={encodeURI(images.video)} type="video/mp4" />
-      </video>
+      <AnimatePresence mode="sync">
+        <motion.img
+          key={heroSlides[activeSlide].src}
+          src={heroSlides[activeSlide].src}
+          alt={heroSlides[activeSlide].alt}
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+      </AnimatePresence>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30" />
 
-      <div className="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-24 lg:px-16 lg:pb-24">
+      <div className="mx-auto flex w-full max-w-[1800px] items-end justify-between gap-6 px-6 pb-16 pt-24 lg:px-16 lg:pb-24">
         <div className="max-w-5xl">
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -410,9 +416,9 @@ function HeroSection() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.16, duration: 0.75 }}
-            className="mt-6 max-w-2xl text-lg leading-[1.45] text-white/85 sm:text-xl"
+            className="mt-6 max-w-3xl text-lg leading-[1.45] text-white/85 sm:text-xl"
           >
-            everyday is a special event
+            Special Events Channel — business media for conferences, summits, and corporate events.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -422,7 +428,7 @@ function HeroSection() {
           >
             <a
               href="/services"
-              className="inline-flex items-center justify-between gap-5 rounded-full border-2 border-[#89BF89] bg-[#89BF89] px-6 py-3 text-[15px] font-bold text-black transition hover:border-white hover:bg-white hover:text-black"
+              className="mm-green-gradient inline-flex items-center justify-between gap-5 rounded-full border-2 border-[#89BF89] px-6 py-3 text-[15px] font-bold text-black transition hover:border-white hover:bg-white hover:bg-none hover:text-black"
             >
               <span>What We Do</span>
               <ArrowIcon />
@@ -433,94 +439,197 @@ function HeroSection() {
             </a>
           </motion.div>
         </div>
+
+        <div className="hidden items-center gap-2 pb-2 sm:flex" aria-label="Hero slideshow controls">
+          {heroSlides.map((slide, index) => (
+            <button
+              key={slide.src}
+              type="button"
+              onClick={() => setActiveSlide(index)}
+              aria-label={`Show slide ${index + 1}`}
+              className={cn(
+                "h-2.5 rounded-full transition-all duration-300",
+                activeSlide === index
+                  ? "w-10 bg-[linear-gradient(0deg,#89bf89_0%,#dcecdc_50%,#ffffff_100%)]"
+                  : "w-2.5 bg-white/50 hover:bg-white",
+              )}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 function WhatWeDoSection({ detailed }: { detailed: boolean }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
   return (
-    <section id="what-we-do" className="overflow-visible bg-white px-6 py-24 lg:px-16 lg:py-32">
+    <section id="what-we-do" className="bg-white px-6 py-16 lg:px-16 lg:py-20">
       <div className="mx-auto w-full max-w-[1800px]">
         {!detailed && (
-          <div data-reveal className="mb-16 grid gap-8 border-b border-black/15 pb-12 lg:mb-24 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <div
+            data-reveal
+            className="mb-10 flex flex-col justify-between gap-6 border-b border-black/15 pb-7 lg:flex-row lg:items-end"
+          >
             <div>
-              <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl lg:text-6xl">
+              <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl">
                 What We Do
               </h2>
+              <p className="mt-3 max-w-2xl text-base leading-[1.5] text-black/75 sm:text-lg">
+                Focused media, reporting, and resources for the meetings and special events industry.
+              </p>
             </div>
-            <p className="text-base leading-[1.5] text-black/75 sm:text-lg">
-              Focused media, reporting, and resources for the meetings and special events industry.
-            </p>
-          </div>
-        )}
-
-        <div className={cn("flex flex-col", detailed ? "gap-20 lg:gap-32" : "gap-14 lg:gap-20")}>
-          {servicesList.map((service) => (
-            <article
-              key={service.number}
-              data-reveal
-              className={cn(
-                "group relative rounded-[12px] p-6 text-black sm:p-10",
-                detailed ? "lg:min-h-[520px] lg:p-[60px]" : "lg:min-h-[380px] lg:p-11",
-              )}
-              style={{
-                backgroundColor: service.bg,
-                border: `10px solid ${service.bg}`,
-              }}
-            >
-              <div
-                className={cn(
-                  "grid items-center gap-8 lg:grid-cols-[1fr_1.05fr]",
-                  detailed ? "lg:min-h-[400px]" : "lg:min-h-[300px]",
-                )}
-              >
-                <div className="relative z-10 flex flex-col items-start justify-end lg:self-end">
-                  {detailed && (
-                    <span className="mb-4 inline-block text-sm font-bold uppercase tracking-[0.2em] text-black/65">
-                      {service.number}
-                    </span>
-                  )}
-                  <h3 className="max-w-[560px] text-3xl font-bold leading-[1.05] tracking-[-0.04em] sm:text-4xl lg:text-[44px]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-4 max-w-[520px] text-base leading-[1.45] text-black/80 sm:text-lg">
-                    {detailed ? service.servicesCopy : service.homeCopy}
-                  </p>
-                  <a
-                    href={detailed ? "/contact" : "/services"}
-                    className="mt-7 inline-flex items-center justify-between gap-10 rounded-full bg-white px-5 py-2.5 text-[16px] font-bold text-black transition-colors duration-200 hover:bg-black hover:text-white"
-                  >
-                    <span>{detailed ? "Send Message" : "View All Services"}</span>
-                    <ArrowIcon />
-                  </a>
-                </div>
-
-                <div className={cn("relative", detailed ? "lg:-my-20 lg:-mr-10" : "lg:-my-12 lg:-mr-8")}>
-                  <div className="overflow-hidden rounded-[12px] shadow-[0_28px_70px_rgba(0,0,0,0.22)]">
-                    <img
-                      src={service.image}
-                      alt={service.title}
-                      className={cn(
-                        "aspect-[16/11] w-full object-cover transition-transform duration-700 group-hover:scale-105 lg:aspect-auto",
-                        detailed ? "lg:h-[540px]" : "lg:h-[390px]",
-                      )}
-                    />
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {!detailed && (
-          <div data-reveal className="mt-20 flex justify-center lg:mt-28">
-            <a href="/services" className="mm-btn-dark">
+            <a href="/services" className="mm-btn-dark w-fit">
               <span>View All Services</span>
               <ArrowIcon />
             </a>
           </div>
         )}
+
+        {/* Desktop: Compact Horizontal Expanding Accordion Deck */}
+        <div data-reveal className="hidden h-[430px] gap-3 lg:flex">
+          {servicesList.map((service, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <motion.div
+                key={service.number}
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveIndex(index)}
+                onMouseEnter={() => setActiveIndex(index)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveIndex(index);
+                  }
+                }}
+                animate={{
+                  flexGrow: isActive ? 3.4 : 0.6,
+                }}
+                transition={{
+                  duration: 0.65,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ flexBasis: 0, minWidth: 0 }}
+                className={cn(
+                  "relative flex cursor-pointer overflow-hidden rounded-[12px] transition-colors duration-500 ease-out",
+                  isActive
+                    ? "mm-green-gradient border border-black/10 p-6 text-black"
+                    : "bg-[#EFEFEF] p-4 text-black hover:bg-[linear-gradient(0deg,#89bf89_0%,#dcecdc_50%,#ffffff_100%)]",
+                )}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {isActive ? (
+                    <motion.div
+                      key="expanded"
+                      initial={{ opacity: 0, x: 12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -8 }}
+                      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                      className="grid h-full w-full grid-cols-[1fr_1.15fr] items-center gap-6"
+                    >
+                      <div className="flex h-full flex-col justify-between">
+                        <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-black">
+                          {service.number}
+                        </span>
+                        <div>
+                          <h3 className="text-3xl font-bold leading-[1.06] tracking-[-0.03em] xl:text-4xl">
+                            {service.title}
+                          </h3>
+                          <p className="mt-3 text-base leading-[1.45] text-black/80">
+                            {detailed ? service.servicesCopy : service.homeCopy}
+                          </p>
+                          <a
+                            href={detailed ? "/contact" : "/services"}
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-6 inline-flex items-center justify-between gap-6 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-black transition-colors duration-300 hover:bg-black hover:text-white"
+                          >
+                            <span>{detailed ? "Send Message" : "View All Services"}</span>
+                            <ArrowIcon className="h-3.5 w-4" />
+                          </a>
+                        </div>
+                      </div>
+                      <motion.div
+                        initial={{ opacity: 0.7, scale: 1.04 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full overflow-hidden rounded-[10px] shadow-[0_18px_40px_rgba(0,0,0,0.16)]"
+                      >
+                        <img
+                          src={service.image}
+                          alt={service.title}
+                          className="h-full w-full object-cover"
+                        />
+                      </motion.div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="collapsed"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="flex h-full w-full flex-col items-center justify-between py-2"
+                    >
+                      <span className="text-xs font-bold tracking-[0.18em] text-black/60">
+                        {service.number}
+                      </span>
+                      <span
+                        className="whitespace-nowrap text-base font-bold tracking-[-0.02em] text-black"
+                        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+                      >
+                        {service.title}
+                      </span>
+                      <span className="h-2 w-2 rounded-full bg-[#89BF89]" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Mobile / Tablet: Clean Compact Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
+          {servicesList.map((service) => (
+            <article
+              key={service.number}
+              data-reveal
+              className="mm-green-gradient flex flex-col justify-between overflow-hidden rounded-[12px] p-5 text-black"
+            >
+              <div>
+                <div className="overflow-hidden rounded-[8px]">
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="h-44 w-full object-cover"
+                  />
+                </div>
+                <div className="mt-4 flex items-center gap-2.5">
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-black">
+                    {service.number}
+                  </span>
+                  <h3 className="text-xl font-bold tracking-[-0.02em]">{service.title}</h3>
+                </div>
+                <p className="mt-2 text-sm leading-[1.45] text-black/80">
+                  {detailed ? service.servicesCopy : service.homeCopy}
+                </p>
+              </div>
+              {detailed && (
+                <div className="mt-4">
+                  <a
+                    href="/contact"
+                    className="inline-flex items-center justify-between gap-5 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-black hover:text-white"
+                  >
+                    <span>Send Message</span>
+                    <ArrowIcon className="h-3.5 w-4" />
+                  </a>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -534,7 +643,10 @@ function OurGoalSection() {
           <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl lg:text-6xl">
             Our Goal
           </h2>
-          <span className="mt-5 block h-1.5 w-16 rounded-full bg-[#89BF89]" aria-hidden="true" />
+          <span
+            className="mt-5 block h-1.5 w-16 rounded-full bg-[linear-gradient(0deg,#89bf89_0%,#dcecdc_50%,#ffffff_100%)]"
+            aria-hidden="true"
+          />
         </div>
         <div data-reveal className="space-y-6">
           <p className="text-lg leading-[1.55] text-black/85 sm:text-xl">
@@ -551,7 +663,7 @@ function OurGoalSection() {
 
 function ConnectSection({ isPage = false }: { isPage?: boolean }) {
   return (
-    <section className={cn("bg-[#89BF89] px-6 py-24 lg:px-16 lg:py-32", isPage && "pt-36 lg:pt-44")}>
+    <section className={cn("mm-green-gradient px-6 py-24 lg:px-16 lg:py-32", isPage && "pt-36 lg:pt-44")}>
       <div className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
         <div data-reveal>
           <p className="inline-block rounded-full bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-black">
@@ -596,12 +708,12 @@ function AboutPage() {
         </div>
         <div
           data-reveal
-          className="overflow-hidden rounded-[12px] border-[10px] border-[#89BF89]"
+          className="mm-green-gradient overflow-hidden rounded-[12px] p-2.5"
         >
           <img
             src={images.venue}
             alt="Special Events Channel"
-            className="aspect-[16/11] w-full object-cover"
+            className="aspect-[16/11] w-full rounded-[8px] object-cover"
           />
         </div>
       </div>
@@ -612,19 +724,59 @@ function AboutPage() {
 function ServicesPage() {
   return (
     <>
-      <section className="bg-[#F5F6F5] px-6 pb-20 pt-36 text-center lg:px-16 lg:pb-24 lg:pt-44">
-        <div className="mx-auto max-w-4xl">
-          <div data-reveal>
+      <section className="mm-green-gradient border-b border-black/10 px-6 pb-16 pt-36 lg:px-16 lg:pb-20 lg:pt-44">
+        <div className="mx-auto max-w-[1800px]">
+          <div data-reveal className="max-w-3xl">
             <h1 className="text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.98] tracking-[-0.05em] text-black">
               What We Do
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-[1.5] text-black/85 sm:text-xl">
+            <p className="mt-5 text-lg leading-[1.5] text-black/80 sm:text-xl">
               Editorial coverage, research reports, broadcasts, and industry discussions for meetings and special events.
             </p>
           </div>
         </div>
       </section>
-      <WhatWeDoSection detailed />
+
+      <section className="bg-[#F5F6F5] px-6 py-16 lg:px-16 lg:py-24">
+        <div className="mx-auto grid max-w-[1800px] grid-cols-1 gap-8 md:grid-cols-2">
+          {servicesList.map((service) => (
+            <article
+              key={service.number}
+              data-reveal
+              className="group flex flex-col overflow-hidden rounded-[16px] border border-black/10 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+            >
+              <div className="relative overflow-hidden">
+                <img
+                  src={service.image}
+                  alt={service.title}
+                  className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <span className="mm-green-gradient absolute left-5 top-5 rounded-full border border-black/10 px-3.5 py-1 text-xs font-bold tracking-[0.16em] text-black shadow-xs">
+                  {service.number}
+                </span>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between p-7 sm:p-9">
+                <div>
+                  <h2 className="text-2xl font-bold leading-[1.1] tracking-[-0.03em] text-black sm:text-3xl">
+                    {service.title}
+                  </h2>
+                  <p className="mt-3 text-base leading-[1.55] text-black/75 sm:text-lg">
+                    {service.servicesCopy}
+                  </p>
+                </div>
+                <div className="mt-7">
+                  <a href="/contact" className="mm-btn-dark w-fit">
+                    <span>Send Message</span>
+                    <ArrowIcon className="h-3.5 w-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="h-2 w-full bg-[linear-gradient(90deg,#89bf89_0%,#dcecdc_100%)]" />
+            </article>
+          ))}
+        </div>
+      </section>
     </>
   );
 }
